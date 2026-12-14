@@ -138,6 +138,11 @@ aside{position:sticky;top:150px}
 .rl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .rl a{display:block;text-align:center;border:1.5px solid var(--line);border-radius:11px;padding:10px;text-decoration:none;font-weight:600;font-size:14px}
 .rl a:hover{border-color:var(--green-2);color:var(--green)}
+.rl .off{display:block;text-align:center;border:1.5px dashed var(--line);border-radius:11px;padding:10px;font-weight:600;font-size:14px;color:var(--muted);opacity:.6}
+.btn .n,.rl .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.28);font-style:normal;font-size:12px;margin-right:6px;vertical-align:1px}
+.rl .n{background:var(--line);color:var(--ink)}
+.rl a:hover .n{background:var(--green-soft)}
+.flowhint{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 -4px}
 .noimg .thumb{display:none}
 .card .body{border-top:4px solid var(--cc,var(--line))}
 .office{display:none}
@@ -221,8 +226,8 @@ footer{background:#fff;border-top:1px solid var(--line);padding:22px 0 40px;colo
     <div class="steps" aria-label="이용 순서">
       <span class="step"><i style="background:#2f86e0">1</i>교구 찾기</span>
       <span class="step"><i style="background:#2fa06a">2</i>바구니 담기</span>
-      <span class="step"><i style="background:#f08a1c">3</i>공문·신청서 만들기</span>
-      <span class="step"><i style="background:#8a52c6">4</i>원본 페이지에서 신청</span>
+      <span class="step"><i style="background:#f08a1c">3</i>신청서 작성 → 원본 페이지에서 신청</span>
+      <span class="step"><i style="background:#8a52c6">4</i>에듀파인 공문 만들기</span>
     </div>
    </div>
    <svg class="hero-art" viewBox="0 0 420 280" role="img" aria-label="과학·수학·정보 교구 일러스트">
@@ -290,10 +295,11 @@ footer{background:#fff;border-top:1px solid var(--line);padding:22px 0 40px;colo
         <p class="sub" id="bkSub">교구를 담으면 신청서 초안을 만들 수 있어요.</p>
         <ul class="bk" id="bk"></ul>
         <div id="bkWarn"></div>
-        <button class="btn" id="makeGm" disabled>공문 만들기</button>
-        <button class="btn orange" id="makeWeb" disabled>신청서(웹사이트용)</button>
-        <button class="btn purple" id="makeDoc" disabled>신청서(공문 붙임용)</button>
-        <div id="rentalLinks"></div>
+        <button class="btn orange" id="makeWeb" disabled><i class="n">1</i>신청서 내용 작성(웹사이트용)</button>
+        <div id="rentalLinks"><div class="rl"><span class="off"><i class="n">2</i>원본 대여 페이지에서 대여 신청</span></div></div>
+        <p class="flowhint">담당자 확인이 되면 ↓</p>
+        <button class="btn" id="makeGm" disabled><i class="n">3</i>에듀파인 공문 만들기</button>
+        <button class="btn purple" id="makeDoc" disabled><i class="n">4</i>에듀파인 공문 붙임용 신청서 만들기</button>
         <p class="note">표시 수량은 지원청이 등록한 <b>보유 수량</b>이에요. 희망 날짜에 대여 가능한지는 원본 대여 페이지나 담당 센터에서 꼭 확인하세요. 이 사이트는 공식 예약 시스템이 아니며, 입력한 내용은 이 브라우저에만 저장됩니다.</p>
       </div>
     </aside>
@@ -311,7 +317,7 @@ footer{background:#fff;border-top:1px solid var(--line);padding:22px 0 40px;colo
     <button class="closer" data-close aria-label="닫기">×</button>
     <h2 id="docTitle">교구 대여 신청서 초안</h2>
     <p class="sub" style="color:var(--muted);font-size:13px;margin:0">적은 내용은 이 브라우저에만 저장됩니다. 서명·직인은 포함되지 않아요.</p>
-    <div class="tabs" role="tablist"><button data-tab="gm">공문</button><button data-tab="web">신청서(웹사이트용)</button><button data-tab="sq">신청서(공문 붙임용)</button></div>
+    <div class="tabs" role="tablist"><button data-tab="web">1. 신청서(웹사이트용)</button><button data-tab="gm">3. 에듀파인 공문</button><button data-tab="sq">4. 공문 붙임용 신청서</button></div>
     <form class="form" id="docForm" onsubmit="return false" data-mode="sq">
       <label data-show="gm sq">학교명 <span class="hint" id="schoolHint">예: 창림 → 서울창림초등학교</span><input name="school" placeholder="창림"></label>
       <label data-show="gm sq">센터명 <span class="hint">교육지원청 기준 자동 입력</span><select name="gmCenter" id="gmCenter"></select></label>
@@ -532,13 +538,13 @@ function offices(){ return [...new Set(basket.map(b=>b.office))]; }
 function renderBasket(){
   const ul = $('#bk');
   $('#fab').textContent = `바구니 ${basket.length}`; $('#fab').classList.toggle('show', basket.length>0);
-  if (!basket.length){ ul.innerHTML=''; $('#bkSub').textContent='교구를 담으면 신청서 초안을 만들 수 있어요.'; $('#bkWarn').innerHTML=''; $('#makeDoc').disabled=$('#makeGm').disabled=$('#makeWeb').disabled=true; $('#rentalLinks').innerHTML=''; return; }
+  if (!basket.length){ ul.innerHTML=''; $('#bkSub').textContent='교구를 담으면 신청서 초안을 만들 수 있어요.'; $('#bkWarn').innerHTML=''; $('#makeDoc').disabled=$('#makeGm').disabled=$('#makeWeb').disabled=true; $('#rentalLinks').innerHTML='<div class="rl"><span class="off"><i class="n">2</i>원본 대여 페이지에서 대여 신청</span></div>'; return; }
   ul.innerHTML = basket.map(b => `<li><span>${esc(b.name)}<small>보유 ${b.stock}개</small></span><input type="number" min="1" max="${b.stock}" value="${b.qty}" data-q="${b.key}" aria-label="신청 수량"><button class="x" data-rm="${b.key}" aria-label="빼기">×</button></li>`).join('');
   const offs = offices();
   $('#bkSub').textContent = `${basket.length}종 · ${basket.reduce((s,b)=>s+(+b.qty||0),0)}개`;
   $('#bkWarn').innerHTML = '';
   $('#makeDoc').disabled = $('#makeGm').disabled = $('#makeWeb').disabled = false;
-  $('#rentalLinks').innerHTML = `<div class="rl">${offs.map(id=>`<a href="${rentalUrl(id)}" target="_blank" rel="noopener">${esc(basket.find(b=>b.office===id).officeName)} 원본 대여 페이지 ↗</a>`).join('')}</div>`;
+  $('#rentalLinks').innerHTML = `<div class="rl">${offs.map(id=>`<a href="${rentalUrl(id)}" target="_blank" rel="noopener"><i class="n">2</i>${esc(basket.find(b=>b.office===id).officeName)} 원본 대여 페이지에서 대여 신청 ↗</a>`).join('')}</div>`;
 }
 $('#bk').oninput = e => { const k=e.target.dataset.q; if(!k) return; const b=basket.find(x=>x.key===k); b.qty=Math.max(1, Math.min(b.stock, parseInt(e.target.value)||1)); store.set('basket',basket); $('#bkSub').textContent = `${basket.length}종 · ${basket.reduce((s,b)=>s+(+b.qty||0),0)}개`; };
 $('#bk').onchange = () => renderBasket();
@@ -785,7 +791,7 @@ function openDoc(mode){
   document.querySelectorAll('#docDlg [data-show]').forEach(el => { el.hidden = !el.dataset.show.split(' ').includes(mode) || (window.SEED && el.id === 'printDoc'); });
   $('#webLink').innerHTML = state.office ? `<a href="${rentalUrl(state.office)}" target="_blank" rel="noopener">대여 페이지 열기 ↗</a>` : '';
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab===mode));
-  $('#docTitle').textContent = {gm:'교구 대여 공문 초안', web:'교구 대여 신청서(웹사이트용)', sq:'교구 대여 신청서(공문 붙임용)'}[mode];
+  $('#docTitle').textContent = {gm:'에듀파인 공문 초안', web:'교구 대여 신청서(웹사이트용)', sq:'에듀파인 공문 붙임용 신청서'}[mode];
   refreshDoc(); if (!$('#docDlg').open) $('#docDlg').showModal();
 }
 $('#makeDoc').onclick = () => openDoc('sq');
